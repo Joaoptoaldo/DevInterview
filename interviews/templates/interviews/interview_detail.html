@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}{{ interview.title }} | DevInterview{% endblock %}
+
+{% block content %}
+
+<a
+    href="{% url 'interviews:interview_list' %}"
+    class="back-link"
+>
+    ← Voltar ao catálogo
+</a>
+
+<div class="card border-0 shadow-sm mt-3">
+
+    <div class="card-body p-4">
+
+        <span class="badge bg-primary mb-3">
+            {{ interview.get_difficulty_display }}
+        </span>
+
+        <h1 class="h3 fw-bold">
+            {{ interview.title }}
+        </h1>
+
+        <p class="text-secondary">
+            {{ interview.description }}
+        </p>
+
+        <hr>
+
+        <p>
+            <strong>Área:</strong> {{ interview.area }}
+        </p>
+
+        <p>
+            <strong>Quantidade de perguntas:</strong>
+            {{ interview.question_count }}
+        </p>
+
+        <p>
+            <strong>Tempo estimado:</strong>
+            {{ interview.estimated_minutes }} minutos
+        </p>
+
+        {% if interview.question_count > 0 %}
+
+            {% if user.is_authenticated %}
+
+                <form
+                    method="post"
+                    action="{% url 'practice:start_interview' interview.slug %}"
+                >
+                    {% csrf_token %}
+
+                    <button class="btn btn-primary">
+                        Iniciar entrevista
+                    </button>
+                </form>
+
+            {% else %}
+
+                <a
+                    href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}"
+                    class="btn btn-primary"
+                >
+                    Entre para iniciar
+                </a>
+
+            {% endif %}
+
+        {% else %}
+
+            <button class="btn btn-secondary" disabled>
+                Entrevista indisponível
+            </button>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

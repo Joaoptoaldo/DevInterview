@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Critérios | DevInterview{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+
+    <a href="{% url 'interviews:manage_question_list' interview.pk %}"
+       class="text-decoration-none">
+        ← Voltar para perguntas
+    </a>
+
+    <h1 class="h3 fw-bold mt-3">Critérios de avaliação</h1>
+
+    <p class="text-secondary">{{ interview.title }}</p>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <strong>Pergunta {{ question.position }}</strong>
+            <p class="mb-0">{{ question.statement }}</p>
+        </div>
+    </div>
+
+</div>
+
+<div class="d-flex justify-content-end mb-3">
+
+    <a href="{% url 'interviews:manage_criterion_create' interview.pk question.pk %}"
+       class="btn btn-primary">
+        + Novo critério
+    </a>
+
+</div>
+
+<div class="card border-0 shadow-sm">
+
+    <div class="list-group list-group-flush">
+
+        {% for criterion in criteria %}
+
+            <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
+
+                <div>
+                    <strong>{{ criterion.position }}.</strong>
+                    {{ criterion.description }}
+                </div>
+
+                <div class="d-flex gap-2">
+
+                    <a href="{% url 'interviews:manage_criterion_update' interview.pk question.pk criterion.pk %}"
+                       class="btn btn-sm btn-outline-primary">
+                        Editar
+                    </a>
+
+                    <a href="{% url 'interviews:manage_criterion_delete' interview.pk question.pk criterion.pk %}"
+                       class="btn btn-sm btn-outline-danger">
+                        Excluir
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="p-4 text-center text-secondary">
+                Nenhum critério cadastrado.
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

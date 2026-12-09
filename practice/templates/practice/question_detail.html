@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Pergunta | DevInterview{% endblock %}
+
+{% block content %}
+
+<section class="practice-layout">
+
+    <header class="page-header">
+
+        <a
+            href="{% url 'practice:session_detail' session.pk %}"
+            class="back-link mb-4"
+        >
+            ← Voltar para a entrevista
+        </a>
+
+        <span class="page-eyebrow">
+            Prática técnica
+        </span>
+
+        <h1 class="page-title h2">
+            {{ session.interview.title }}
+        </h1>
+
+        <div class="d-flex align-items-center justify-content-between
+                    flex-wrap gap-2 mt-3">
+
+            <span class="text-body-secondary small">
+                Pergunta {{ question_number }} de {{ total_questions }}
+            </span>
+
+            {% if answer %}
+                <span class="badge bg-success">
+                    Resposta salva
+                </span>
+            {% else %}
+                <span class="badge bg-secondary">
+                    Aguardando resposta
+                </span>
+            {% endif %}
+
+        </div>
+
+        <div
+            class="progress practice-progress mt-3"
+            role="progressbar"
+            aria-label="Progresso da entrevista"
+            aria-valuenow="{{ question_number }}"
+            aria-valuemin="1"
+            aria-valuemax="{{ total_questions }}"
+        >
+            <div
+                class="progress-bar"
+                style="width: {% widthratio question_number total_questions 100 %}%"
+            ></div>
+        </div>
+
+    </header>
+
+    <article class="card border-secondary shadow-sm app-card">
+
+        <div class="card-body p-4 p-lg-5">
+
+            <div class="mb-4">
+
+                <span class="badge bg-primary mb-3">
+                    {{ question.topic|default:"Conhecimentos gerais" }}
+                </span>
+
+                <h2 class="practice-question-title">
+                    {{ question.statement }}
+                </h2>
+
+            </div>
+
+            <hr class="border-secondary mb-4">
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+
+                    <div class="alert alert-danger" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <p class="mb-0">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+
+                {% endif %}
+
+                <div class="mb-4">
+
+                    <label
+                        class="form-label fw-semibold"
+                        for="{{ form.response.id_for_label }}"
+                    >
+                        {{ form.response.label }}
+                    </label>
+
+                    <p class="small text-body-secondary mb-2">
+                        Desenvolva sua resposta com suas próprias palavras.
+                    </p>
+
+                    {{ form.response }}
+
+                    {% for error in form.response.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <div class="practice-answer-footer">
+
+                    <div class="text-body-secondary small">
+                        {% if answer %}
+                            Você pode editar sua resposta antes de finalizar.
+                        {% else %}
+                            Sua resposta será registrada ao clicar em salvar.
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+
+                        {% if answer %}
+
+                            <a
+                                href="{% url 'practice:assessment_detail' session.pk question.pk %}"
+                                class="btn btn-outline-success"
+                            >
+                                Autoavaliar resposta
+                            </a>
+
+                        {% endif %}
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                        >
+                            Salvar resposta
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </article>
+
+    <nav
+        class="question-navigation mt-4"
+        aria-label="Navegação entre perguntas"
+    >
+
+        <div>
+
+            {% if previous_question %}
+
+                <a
+                    href="{% url 'practice:question_detail' session.pk previous_question.pk %}"
+                    class="btn btn-outline-secondary"
+                >
+                    ← Anterior
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <div>
+
+            {% if next_question %}
+
+                <a
+                    href="{% url 'practice:question_detail' session.pk next_question.pk %}"
+                    class="btn btn-outline-primary"
+                >
+                    Próxima →
+                </a>
+
+            {% else %}
+
+                <a
+                    href="{% url 'practice:session_detail' session.pk %}"
+                    class="btn btn-success"
+                >
+                    Revisar entrevista
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+</section>
+
+{% endblock %}

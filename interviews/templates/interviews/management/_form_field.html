@@ -1,0 +1,70 @@
+{% comment %}
+Partial para renderização consistente de campos de formulário.
+Espera a variável `field` (BoundField) no contexto.
+{% endcomment %}
+
+<div class="mb-3{% if field.errors %} has-errors{% endif %}">
+
+    {% if field.field.widget.input_type == "checkbox" %}
+
+        <div class="form-check">
+            {{ field }}
+
+            <label
+                class="form-check-label fw-semibold"
+                for="{{ field.id_for_label }}"
+            >
+                {{ field.label }}
+            </label>
+
+            {% if field.help_text %}
+                <div
+                    class="form-text form-text-check"
+                    id="{{ field.auto_id }}_helptext"
+                >
+                    {{ field.help_text }}
+                </div>
+            {% endif %}
+
+            <div
+                class="invalid-feedback{% if field.errors %} d-block{% endif %}"
+                id="{{ field.auto_id }}_errors"
+            >
+                {% for error in field.errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        </div>
+
+    {% else %}
+
+        <label
+            class="form-label fw-semibold"
+            for="{{ field.id_for_label }}"
+        >
+            {{ field.label }}
+        </label>
+
+        {{ field }}
+
+        {% if field.help_text %}
+            <div
+                class="form-text"
+                id="{{ field.auto_id }}_helptext"
+            >
+                {{ field.help_text }}
+            </div>
+        {% endif %}
+
+        <div
+            class="invalid-feedback{% if field.errors %} d-block{% endif %}"
+            id="{{ field.auto_id }}_errors"
+        >
+            {% for error in field.errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+
+    {% endif %}
+
+</div>

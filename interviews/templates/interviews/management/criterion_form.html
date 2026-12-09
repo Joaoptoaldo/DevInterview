@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | DevInterview{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+
+    <a href="{% url 'interviews:manage_criterion_list' interview.pk question.pk %}"
+       class="text-decoration-none">
+        ← Voltar para critérios
+    </a>
+
+    <h1 class="h3 fw-bold mt-3">{{ page_title }}</h1>
+
+    <p class="text-secondary">
+        Pergunta {{ question.position }} — {{ interview.title }}
+    </p>
+
+</div>
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-body p-4">
+
+        <form method="post" novalidate>
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                {% include "interviews/management/_form_field.html" %}
+            {% endfor %}
+
+            {% url 'interviews:manage_criterion_list' interview.pk question.pk as cancel_url %}
+            {% include "interviews/management/_form_actions.html" with
+                submit_text="Salvar critério"
+                cancel_url=cancel_url
+            %}
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | DevInterview{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+    <div class="col-md-7">
+
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body p-4">
+
+                <h1 class="h4 fw-bold">{{ page_title }}</h1>
+
+                <p class="text-secondary">
+                    Você está prestes a excluir:
+                </p>
+
+                <div class="alert alert-warning">
+                    {{ object }}
+                </div>
+
+                <p>
+                    Esta ação não poderá ser desfeita.
+                    Registros que possuam histórico associado
+                    não poderão ser excluídos.
+                </p>
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    <button class="btn btn-danger">
+                        Confirmar exclusão
+                    </button>
+
+                    <a href="{{ cancel_url }}"
+                       class="btn btn-outline-secondary">
+                        Cancelar
+                    </a>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

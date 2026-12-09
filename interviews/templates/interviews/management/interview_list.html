@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+
+{% block title %}Gerenciar entrevistas | DevInterview{% endblock %}
+
+{% block content %}
+
+<section class="management-layout">
+
+    <header class="page-header management-page-header
+                   d-flex flex-column flex-md-row
+                   justify-content-between align-items-md-center gap-3">
+
+        <div>
+            <span class="page-eyebrow">
+                Administração
+            </span>
+
+            <h1 class="page-title h2">
+                Gerenciar entrevistas
+            </h1>
+
+            <p class="page-description">
+                Administre o catálogo de entrevistas, perguntas e publicações.
+            </p>
+        </div>
+
+        <a
+            href="{% url 'interviews:manage_interview_create' %}"
+            class="btn btn-primary align-self-md-center"
+        >
+            + Nova entrevista
+        </a>
+
+    </header>
+
+    <!-- Pesquisa -->
+
+    <section class="management-search mb-4"
+             aria-label="Pesquisar entrevistas">
+
+        <form method="get" role="search">
+
+            <label for="interview-search" class="form-label fw-semibold">
+                Pesquisar entrevistas
+            </label>
+
+            <div class="input-group">
+
+                <input
+                    type="search"
+                    id="interview-search"
+                    name="q"
+                    value="{{ search }}"
+                    class="form-control"
+                    placeholder="Pesquisar por título ou área..."
+                >
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    Pesquisar
+                </button>
+
+                {% if search %}
+                    <a
+                        href="{% url 'interviews:manage_interview_list' %}"
+                        class="btn btn-outline-secondary"
+                    >
+                        Limpar
+                    </a>
+                {% endif %}
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- Listagem -->
+
+    <article class="card border-secondary shadow-sm app-card">
+
+        <div class="card-header bg-transparent border-secondary p-3">
+
+            <h2 class="h5 fw-bold mb-1">
+                Entrevistas cadastradas
+            </h2>
+
+            <p class="small text-body-secondary mb-0">
+                Consulte e administre as entrevistas da plataforma.
+            </p>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0 management-table">
+
+                <caption class="visually-hidden">
+                    Entrevistas cadastradas e respectivas ações administrativas.
+                </caption>
+
+                <thead class="table-primary">
+
+                    <tr>
+                        <th scope="col">Entrevista</th>
+                        <th scope="col">Área</th>
+                        <th scope="col">Dificuldade</th>
+                        <th scope="col">Perguntas</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Ações</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for interview in interviews %}
+
+                        <tr>
+
+                            <td class="management-interview-title">
+                                {{ interview.title }}
+                            </td>
+
+                            <td>
+                                {{ interview.area }}
+                            </td>
+
+                            <td>
+                                <span class="badge bg-secondary">
+                                    {{ interview.get_difficulty_display }}
+                                </span>
+                            </td>
+
+                            <td class="text-center">
+                                {{ interview.question_count }}
+                            </td>
+
+                            <td>
+
+                                {% if interview.is_published %}
+
+                                    <span class="badge bg-success">
+                                        Publicada
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary">
+                                        Rascunho
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <div class="management-actions">
+
+                                    <a
+                                        href="{% url 'interviews:manage_interview_update' interview.pk %}"
+                                        class="btn btn-sm btn-outline-primary"
+                                    >
+                                        Editar
+                                    </a>
+
+                                    <a
+                                        href="{% url 'interviews:manage_question_list' interview.pk %}"
+                                        class="btn btn-sm btn-outline-secondary"
+                                    >
+                                        Perguntas
+                                    </a>
+
+                                    <a
+                                        href="{% url 'interviews:manage_interview_delete' interview.pk %}"
+                                        class="btn btn-sm btn-outline-danger"
+                                    >
+                                        Excluir
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="6" class="text-center py-5">
+
+                                <div class="management-empty-state">
+
+                                    <span class="badge bg-secondary mb-3">
+                                        Nenhum resultado
+                                    </span>
+
+                                    <h3 class="h5 fw-bold">
+                                        {% if search %}
+                                            Nenhuma entrevista encontrada
+                                        {% else %}
+                                            Nenhuma entrevista cadastrada
+                                        {% endif %}
+                                    </h3>
+
+                                    <p class="text-body-secondary mb-0">
+                                        {% if search %}
+                                            Tente pesquisar utilizando outro título ou área.
+                                        {% else %}
+                                            Cadastre uma entrevista para começar a organizar seu catálogo.
+                                        {% endif %}
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </article>
+
+    <!-- Paginação -->
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+        <nav
+            aria-label="Paginação da lista de gerenciamento"
+            class="mt-4"
+        >
+
+            <ul class="pagination justify-content-center flex-wrap">
+
+                <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+
+                    {% if page_obj.has_previous %}
+
+                        <a
+                            class="page-link"
+                            href="?page={{ page_obj.previous_page_number }}{% if search %}&q={{ search|urlencode }}{% endif %}"
+                            aria-label="Página anterior"
+                        >
+                            Anterior
+                        </a>
+
+                    {% else %}
+
+                        <span class="page-link" aria-disabled="true">
+                            Anterior
+                        </span>
+
+                    {% endif %}
+
+                </li>
+
+                {% for page_number in page_obj.paginator.page_range %}
+
+                    <li class="page-item {% if page_obj.number == page_number %}active{% endif %}">
+
+                        {% if page_obj.number == page_number %}
+
+                            <span class="page-link" aria-current="page">
+                                {{ page_number }}
+                            </span>
+
+                        {% else %}
+
+                            <a
+                                class="page-link"
+                                href="?page={{ page_number }}{% if search %}&q={{ search|urlencode }}{% endif %}"
+                            >
+                                {{ page_number }}
+                            </a>
+
+                        {% endif %}
+
+                    </li>
+
+                {% endfor %}
+
+                <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+
+                    {% if page_obj.has_next %}
+
+                        <a
+                            class="page-link"
+                            href="?page={{ page_obj.next_page_number }}{% if search %}&q={{ search|urlencode }}{% endif %}"
+                            aria-label="Próxima página"
+                        >
+                            Próxima
+                        </a>
+
+                    {% else %}
+
+                        <span class="page-link" aria-disabled="true">
+                            Próxima
+                        </span>
+
+                    {% endif %}
+
+                </li>
+
+            </ul>
+
+        </nav>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

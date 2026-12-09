@@ -1,0 +1,22 @@
+{% comment %}
+Partial para botões de ação padrão dos formulários de gerenciamento.
+Uso: {% include "interviews/management/_form_actions.html" with submit_text="Salvar" cancel_url=cancel_url %}
+Parâmetros esperados:
+- submit_text: texto do botão de submit (padrão: "Salvar")
+- cancel_url: URL para o botão cancelar (obrigatório)
+- submit_class: classe extra para o botão submit (padrão: "btn-primary")
+- cancel_class: classe extra para o botão cancelar (padrão: "btn-outline-secondary")
+{% endcomment %}
+
+<div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top border-secondary">
+    <button type="submit" class="btn {{ submit_class|default:"btn-primary" }}">
+        {{ submit_text|default:"Salvar" }}
+    </button>
+
+    {% if cancel_url %}
+        <a href="{{ cancel_url }}"
+           class="btn {{ cancel_class|default:"btn-outline-secondary" }}">
+            Cancelar
+        </a>
+    {% endif %}
+</div>

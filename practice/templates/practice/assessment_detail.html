@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Autoavaliação | DevInterview{% endblock %}
+
+{% block content %}
+
+<section class="practice-layout">
+
+    <header class="page-header">
+
+        <a
+            href="{% url 'practice:question_detail' session.pk question.pk %}"
+            class="back-link mb-4"
+        >
+            ← Voltar à resposta
+        </a>
+
+        <span class="page-eyebrow">
+            Etapa de avaliação
+        </span>
+
+        <h1 class="page-title h2">
+            Autoavaliação
+        </h1>
+
+        <p class="page-description">
+            {{ session.interview.title }}
+        </p>
+
+    </header>
+
+    <article class="card border-secondary shadow-sm app-card mb-4">
+
+        <div class="card-body p-4 p-lg-5">
+
+            <section class="mb-4">
+
+                <span class="badge bg-primary mb-3">
+                    {{ question.topic|default:"Conhecimentos gerais" }}
+                </span>
+
+                <h2 class="h5 fw-bold mb-3">
+                    Pergunta
+                </h2>
+
+                <p class="practice-question-title mb-0">
+                    {{ question.statement }}
+                </p>
+
+            </section>
+
+            <hr class="border-secondary my-4">
+
+            <section class="mb-4">
+
+                <h3 class="h6 fw-bold mb-3">
+                    Sua resposta
+                </h3>
+
+                <div class="practice-text-panel">
+                    {{ answer.response|linebreaks }}
+                </div>
+
+            </section>
+
+            <section>
+
+                <h3 class="h6 fw-bold mb-3">
+                    Resposta de referência
+                </h3>
+
+                <div class="practice-text-panel">
+                    {{ question.reference_answer|linebreaks }}
+                </div>
+
+            </section>
+
+        </div>
+
+    </article>
+
+    <article class="card border-secondary shadow-sm app-card">
+
+        <div class="card-body p-4 p-lg-5">
+
+            <header class="mb-4">
+
+                <span class="page-eyebrow">
+                    Avaliação pessoal
+                </span>
+
+                <h2 class="h4 fw-bold mb-2">
+                    Avalie sua resposta
+                </h2>
+
+                <p class="text-body-secondary mb-0">
+                    Marque os critérios que você considera atendidos.
+                    Os critérios desmarcados também serão registrados
+                    como avaliados.
+                </p>
+
+            </header>
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+
+                    <div class="alert alert-danger" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <p class="mb-0">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+
+                {% endif %}
+
+                <fieldset class="assessment-criteria">
+
+                    <legend class="h6 fw-semibold mb-3">
+                        Critérios de avaliação
+                    </legend>
+
+                    {% for field in form %}
+
+                        <div class="assessment-criterion">
+
+                            <div class="form-check">
+
+                                {{ field }}
+
+                                <label
+                                    class="form-check-label fw-medium"
+                                    for="{{ field.id_for_label }}"
+                                >
+                                    {{ field.label }}
+                                </label>
+
+                            </div>
+
+                            {% for error in field.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </fieldset>
+
+                <div class="d-flex flex-column flex-sm-row
+                            justify-content-between align-items-sm-center
+                            gap-3 mt-4 pt-4 border-top border-secondary">
+
+                    <a
+                        href="{% url 'practice:question_detail' session.pk question.pk %}"
+                        class="btn btn-outline-secondary"
+                    >
+                        Voltar à resposta
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                    >
+                        Salvar autoavaliação
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </article>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Perguntas | DevInterview{% endblock %}
+
+{% block content %}
+
+<section class="management-layout">
+
+    <header class="management-page-header">
+
+        <a
+            href="{% url 'interviews:manage_interview_list' %}"
+            class="back-link mb-4"
+        >
+            ← Voltar às entrevistas
+        </a>
+
+        <div class="d-flex flex-column flex-md-row
+                    justify-content-between align-items-md-center gap-3">
+
+            <div>
+                <span class="page-eyebrow">
+                    Administração / Perguntas
+                </span>
+
+                <h1 class="page-title h2">
+                    {{ interview.title }}
+                </h1>
+
+                <p class="page-description">
+                    Gerencie as perguntas e seus critérios de avaliação.
+                </p>
+            </div>
+
+            <a
+                href="{% url 'interviews:manage_question_create' interview.pk %}"
+                class="btn btn-primary"
+            >
+                + Nova pergunta
+            </a>
+
+        </div>
+
+    </header>
+
+    <article class="card border-secondary shadow-sm app-card">
+
+        <div class="card-header bg-transparent border-secondary p-3 p-md-4">
+
+            <div class="d-flex flex-column flex-sm-row
+                        justify-content-between align-items-sm-center gap-2">
+
+                <div>
+                    <h2 class="h5 fw-bold mb-1">
+                        Perguntas cadastradas
+                    </h2>
+
+                    <p class="small text-body-secondary mb-0">
+                        Organizadas pela posição definida na entrevista.
+                    </p>
+                </div>
+
+                <span class="badge bg-primary align-self-start align-self-sm-center">
+                    {{ questions|length }}
+                    {% if questions|length == 1 %}
+                        pergunta
+                    {% else %}
+                        perguntas
+                    {% endif %}
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="list-group list-group-flush">
+
+            {% for question in questions %}
+
+                <article class="list-group-item management-question-item">
+
+                    <div class="d-flex flex-column flex-lg-row
+                                justify-content-between gap-3">
+
+                        <div class="management-question-content">
+
+                            <div class="d-flex flex-wrap
+                                        align-items-center gap-2 mb-2">
+
+                                <span class="badge bg-primary">
+                                    Pergunta {{ question.position }}
+                                </span>
+
+                                <span class="badge bg-secondary">
+                                    {{ question.topic|default:"Conhecimentos gerais" }}
+                                </span>
+
+                            </div>
+
+                            <h3 class="h6 fw-bold mb-2">
+                                {{ question.statement|truncatewords:35 }}
+                            </h3>
+
+                            <span class="small text-body-secondary">
+                                {{ question.criterion_count }}
+                                {% if question.criterion_count == 1 %}
+                                    critério cadastrado
+                                {% else %}
+                                    critérios cadastrados
+                                {% endif %}
+                            </span>
+
+                        </div>
+
+                        <div class="management-question-actions">
+
+                            <a
+                                href="{% url 'interviews:manage_criterion_list' interview.pk question.pk %}"
+                                class="btn btn-sm btn-outline-success"
+                            >
+                                Critérios
+                            </a>
+
+                            <a
+                                href="{% url 'interviews:manage_question_update' interview.pk question.pk %}"
+                                class="btn btn-sm btn-outline-primary"
+                            >
+                                Editar
+                            </a>
+
+                            <a
+                                href="{% url 'interviews:manage_question_delete' interview.pk question.pk %}"
+                                class="btn btn-sm btn-outline-danger"
+                            >
+                                Excluir
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="management-empty-state p-4 p-md-5 text-center">
+
+                    <span class="badge bg-secondary mb-3">
+                        Lista vazia
+                    </span>
+
+                    <h3 class="h5 fw-bold">
+                        Nenhuma pergunta cadastrada
+                    </h3>
+
+                    <p class="text-body-secondary mb-3">
+                        Adicione perguntas para compor esta entrevista
+                        e permitir que os usuários pratiquem.
+                    </p>
+
+                    <a
+                        href="{% url 'interviews:manage_question_create' interview.pk %}"
+                        class="btn btn-primary"
+                    >
+                        Criar primeira pergunta
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </article>
+
+    <div class="mt-4">
+
+        <a
+            href="{% url 'interviews:manage_interview_list' %}"
+            class="btn btn-outline-secondary"
+        >
+            ← Voltar às entrevistas
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

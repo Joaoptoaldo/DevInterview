@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}Meu histórico | DevInterview{% endblock %}
+
+{% block content %}
+
+<section class="history-layout">
+
+    <header class="page-header">
+
+        <span class="page-eyebrow">
+            Acompanhamento
+        </span>
+
+        <h1 class="page-title h2">
+            Meu histórico
+        </h1>
+
+        <p class="page-description">
+            Consulte suas entrevistas, retome sessões pendentes
+            e acompanhe suas autoavaliações.
+        </p>
+
+    </header>
+
+    <article class="card border-secondary shadow-sm app-card">
+
+        <div class="card-header bg-transparent border-secondary p-3 p-md-4">
+
+            <div class="d-flex flex-column flex-sm-row
+                        justify-content-between align-items-sm-center gap-2">
+
+                <div>
+
+                    <h2 class="h5 fw-bold mb-1">
+                        Suas entrevistas
+                    </h2>
+
+                    <p class="small text-body-secondary mb-0">
+                        Sessões organizadas da mais recente para a mais antiga.
+                    </p>
+
+                </div>
+
+                <span class="badge bg-primary align-self-start align-self-sm-center">
+                    Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0 history-table">
+
+                <thead class="table-primary">
+
+                    <tr>
+                        <th scope="col">Entrevista</th>
+                        <th scope="col">Data</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Autoavaliação</th>
+                        <th scope="col">Ação</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for session in sessions %}
+
+                        <tr>
+
+                            <td class="history-interview-title">
+                                {{ session.interview.title }}
+                            </td>
+
+                            <td class="text-body-secondary text-nowrap">
+                                {{ session.started_at|date:"d/m/Y H:i" }}
+                            </td>
+
+                            <td>
+
+                                {% if session.status == "COMPLETED" %}
+
+                                    <span class="badge bg-success">
+                                        Concluída
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-warning text-dark">
+                                        Em andamento
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td class="text-nowrap">
+
+                                {% if session.status == "COMPLETED" %}
+
+                                    <span class="fw-semibold">
+                                        {{ session.score }}%
+                                    </span>
+
+                                {% else %}
+
+                                    <span>
+                                        {{ session.met_criteria }}/{{ session.total_criteria }}
+                                    </span>
+
+                                    <span class="small text-body-secondary">
+                                        critérios
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if session.status == "COMPLETED" %}
+
+                                    <a
+                                        href="{% url 'practice:session_result' session.pk %}"
+                                        class="btn btn-sm btn-outline-primary"
+                                    >
+                                        Resultado
+                                    </a>
+
+                                {% else %}
+
+                                    <a
+                                        href="{% url 'practice:session_detail' session.pk %}"
+                                        class="btn btn-sm btn-outline-primary"
+                                    >
+                                        Continuar
+                                    </a>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+
+                                <div class="history-empty-state">
+
+                                    <span class="badge bg-secondary mb-3">
+                                        Histórico vazio
+                                    </span>
+
+                                    <h3 class="h5 fw-bold">
+                                        Você ainda não realizou entrevistas
+                                    </h3>
+
+                                    <p class="text-body-secondary mb-3">
+                                        Quando iniciar uma entrevista,
+                                        suas sessões aparecerão aqui.
+                                    </p>
+
+                                    <a
+                                        href="{% url 'interviews:interview_list' %}"
+                                        class="btn btn-primary"
+                                    >
+                                        Explorar entrevistas
+                                    </a>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </article>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+        <nav
+            aria-label="Paginação do histórico"
+            class="mt-4"
+        >
+
+            <ul class="pagination justify-content-center flex-wrap">
+
+                <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+
+                    {% if page_obj.has_previous %}
+
+                        <a
+                            class="page-link"
+                            href="?page={{ page_obj.previous_page_number }}"
+                            aria-label="Página anterior"
+                        >
+                            Anterior
+                        </a>
+
+                    {% else %}
+
+                        <span class="page-link" aria-disabled="true">
+                            Anterior
+                        </span>
+
+                    {% endif %}
+
+                </li>
+
+                {% for page_number in page_obj.paginator.page_range %}
+
+                    <li class="page-item {% if page_obj.number == page_number %}active{% endif %}">
+
+                        {% if page_obj.number == page_number %}
+
+                            <span class="page-link" aria-current="page">
+                                {{ page_number }}
+                            </span>
+
+                        {% else %}
+
+                            <a
+                                class="page-link"
+                                href="?page={{ page_number }}"
+                            >
+                                {{ page_number }}
+                            </a>
+
+                        {% endif %}
+
+                    </li>
+
+                {% endfor %}
+
+                <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+
+                    {% if page_obj.has_next %}
+
+                        <a
+                            class="page-link"
+                            href="?page={{ page_obj.next_page_number }}"
+                            aria-label="Próxima página"
+                        >
+                            Próxima
+                        </a>
+
+                    {% else %}
+
+                        <span class="page-link" aria-disabled="true">
+                            Próxima
+                        </span>
+
+                    {% endif %}
+
+                </li>
+
+            </ul>
+
+        </nav>
+
+    {% endif %}
+
+    <div class="mt-4">
+
+        <a
+            href="{% url 'interviews:interview_list' %}"
+            class="btn btn-outline-primary"
+        >
+            ← Explorar entrevistas
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

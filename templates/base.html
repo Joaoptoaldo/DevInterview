@@ -1,0 +1,206 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}DevInterview{% endblock %}</title>
+
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.8/dist/superhero/bootstrap.min.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/site.css' %}"
+    >
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="min-vh-100 d-flex flex-column">
+
+    <header class="border-bottom border-secondary">
+        <nav
+            class="navbar navbar-expand-lg bg-primary py-3 site-navbar"
+            data-bs-theme="dark"
+        >
+            <div class="container">
+
+                <a
+                    href="{% url 'interviews:interview_list' %}"
+                    class="navbar-brand fw-bold"
+                >
+                    {% block brand_title %}DevInterview{% endblock %}
+                </a>
+
+                <button
+                    class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar"
+                    aria-controls="mainNavbar"
+                    aria-expanded="false"
+                    aria-label="Alternar navegação"
+                >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+
+                        <li class="nav-item">
+
+                            <a
+                                href="{% url 'interviews:interview_list' %}"
+                                class="nav-link{% if request.resolver_match.url_name == 'interview_list' or request.resolver_match.url_name == 'interview_detail' %} active{% endif %}"
+                                {% if request.resolver_match.url_name == 'interview_list' or request.resolver_match.url_name == 'interview_detail' %}
+                                    aria-current="page"
+                                {% endif %}
+                            >
+                                Catálogo
+                            </a>
+
+                        </li>
+
+                        {% if user.is_authenticated %}
+
+                            {% if user.is_staff %}
+
+                                <li class="nav-item">
+
+                                    <a
+                                        href="{% url 'interviews:manage_interview_list' %}"
+                                        class="nav-link{% if 'manage_' in request.resolver_match.url_name %} active{% endif %}"
+                                        {% if 'manage_' in request.resolver_match.url_name %}
+                                            aria-current="page"
+                                        {% endif %}
+                                    >
+                                        Gerenciar entrevistas
+                                    </a>
+
+                                </li>
+
+                            {% endif %}
+
+                            <li class="nav-item">
+
+                                <a
+                                    href="{% url 'practice:session_history' %}"
+                                    class="nav-link{% if request.resolver_match.url_name == 'session_history' %} active{% endif %}"
+                                    {% if request.resolver_match.url_name == 'session_history' %}
+                                        aria-current="page"
+                                    {% endif %}
+                                >
+                                    Meu histórico
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <span class="navbar-text px-lg-2">
+                                    Olá, {{ user.username }}
+                                </span>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <form
+                                    method="post"
+                                    action="{% url 'accounts:logout' %}"
+                                    class="d-flex py-2 py-lg-0"
+                                >
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-outline-light btn-sm"
+                                    >
+                                        Sair
+                                    </button>
+
+                                </form>
+
+                            </li>
+
+                        {% else %}
+
+                            <li class="nav-item">
+
+                                <a
+                                    href="{% url 'accounts:login' %}"
+                                    class="nav-link{% if request.resolver_match.url_name == 'login' %} active{% endif %}"
+                                >
+                                    Entrar
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item py-2 py-lg-0">
+
+                                <a
+                                    href="{% url 'accounts:register' %}"
+                                    class="btn btn-outline-light btn-sm"
+                                >
+                                    Criar conta
+                                </a>
+
+                            </li>
+
+                        {% endif %}
+
+                    </ul>
+
+                </div>
+
+            </div>
+        </nav>
+    </header>
+
+    <main class="container flex-grow-1 py-4 py-lg-5">
+
+        {% for message in messages %}
+
+            <div
+                class="alert {{ message.tags }} alert-dismissible fade show site-alert"
+                role="alert"
+            >
+                {{ message }}
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Fechar"
+                ></button>
+
+            </div>
+
+        {% endfor %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <footer class="mt-auto border-top border-secondary bg-dark site-footer">
+
+        <div class="container py-3 text-body-secondary small text-center">
+            DevInterview © {% now "Y" %}
+        </div>
+
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

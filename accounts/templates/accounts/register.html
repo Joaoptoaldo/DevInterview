@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Cadastro | DevInterview{% endblock %}
+
+{% block content %}
+
+<section class="auth-layout auth-layout--register">
+
+    <header class="page-header text-center">
+        <span class="page-eyebrow">
+            Comece sua jornada
+        </span>
+
+        <h1 class="page-title h2">
+            Crie sua conta
+        </h1>
+
+        <p class="page-description mx-auto">
+            Cadastre-se para praticar entrevistas técnicas
+            e acompanhar seu desenvolvimento.
+        </p>
+    </header>
+
+    <article class="card border-secondary shadow-sm auth-card">
+
+        <div class="card-body p-4 p-md-5">
+
+            <form method="post" class="auth-form">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <p class="mb-0">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+
+                    <div class="auth-field mb-4
+                        {% if field.errors %}auth-field--invalid{% endif %}">
+
+                        <label
+                            class="form-label"
+                            for="{{ field.id_for_label }}"
+                        >
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <div
+                                class="form-text"
+                                id="{{ field.auto_id }}_helptext"
+                            >
+                                {{ field.help_text|safe }}
+                            </div>
+                        {% endif %}
+
+                        {% if field.errors %}
+                            <div
+                                class="invalid-feedback d-block"
+                                id="{{ field.auto_id }}_errors"
+                            >
+                                {% for error in field.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+                <button
+                    type="submit"
+                    class="btn btn-primary btn-lg w-100"
+                >
+                    Criar conta
+                </button>
+
+            </form>
+
+            <div class="auth-footer text-center">
+
+                <p class="text-body-secondary mb-0">
+                    Já possui uma conta?
+
+                    <a
+                        href="{% url 'accounts:login' %}"
+                        class="fw-semibold text-decoration-none"
+                    >
+                        Entrar
+                    </a>
+                </p>
+
+            </div>
+
+        </div>
+
+    </article>
+
+</section>
+
+{% endblock %}

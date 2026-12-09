@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Entrar | DevInterview{% endblock %}
+
+{% block content %}
+
+<section class="auth-layout auth-layout--login">
+
+    <header class="page-header text-center">
+        <span class="page-eyebrow">
+            Acesso à plataforma
+        </span>
+
+        <h1 class="page-title h2">
+            Bem-vindo de volta
+        </h1>
+
+        <p class="page-description mx-auto">
+            Entre na sua conta para continuar praticando
+            e acompanhar sua evolução.
+        </p>
+    </header>
+
+    <article class="card border-secondary shadow-sm auth-card">
+
+        <div class="card-body p-4 p-md-5">
+
+            <form method="post" class="auth-form">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="next" value="{{ next }}">
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <p class="mb-0">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="auth-field mb-4
+                    {% if form.username.errors %}auth-field--invalid{% endif %}">
+
+                    <label
+                        class="form-label"
+                        for="{{ form.username.id_for_label }}"
+                    >
+                        Usuário
+                    </label>
+
+                    {{ form.username }}
+
+                    {% if form.username.errors %}
+                        <div
+                            class="invalid-feedback d-block"
+                            id="{{ form.username.auto_id }}_errors"
+                        >
+                            {% for error in form.username.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <div class="auth-field mb-4
+                    {% if form.password.errors %}auth-field--invalid{% endif %}">
+
+                    <label
+                        class="form-label"
+                        for="{{ form.password.id_for_label }}"
+                    >
+                        Senha
+                    </label>
+
+                    {{ form.password }}
+
+                    {% if form.password.errors %}
+                        <div
+                            class="invalid-feedback d-block"
+                            id="{{ form.password.auto_id }}_errors"
+                        >
+                            {% for error in form.password.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary btn-lg w-100"
+                >
+                    Entrar
+                </button>
+
+            </form>
+
+            <div class="auth-footer text-center">
+
+                <p class="text-body-secondary mb-0">
+                    Ainda não possui conta?
+
+                    <a
+                        href="{% url 'accounts:register' %}"
+                        class="fw-semibold text-decoration-none"
+                    >
+                        Cadastre-se
+                    </a>
+                </p>
+
+            </div>
+
+        </div>
+
+    </article>
+
+</section>
+
+{% endblock %}

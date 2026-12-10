@@ -1,7 +1,11 @@
+from importlib import import_module
+from unittest.mock import Mock, call
+
 from django.urls import reverse
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.db.models import AutoField
+from django.test import SimpleTestCase, TestCase
 
 from interviews.models import (
     Interview,
@@ -23,6 +27,61 @@ from .services import (
 
 
 User = get_user_model()
+
+
+class PracticeSequenceResetMigrationTests(SimpleTestCase):
+
+    def test_reset_sequences_uses_only_auto_increment_models(self):
+        reset_sequences = import_module(
+            "practice.migrations.0003_reset_sequences"
+        ).reset_sequences
+        expected_models = [
+            Answer,
+            CriterionAssessment,
+        ]
+        model_lookup = {
+            ("practice", "Answer"): Answer,
+            ("practice", "CriterionAssessment"): CriterionAssessment,
+        }
+        historical_apps = Mock()
+        historical_apps.get_model.side_effect = (
+            lambda app_label, model_name: model_lookup[
+                (app_label, model_name)
+            ]
+        )
+
+        schema_editor = Mock()
+        statements = [
+            "RESET SEQUENCE answer",
+            "RESET SEQUENCE criterion_assessment",
+        ]
+        schema_editor.connection.ops.sequence_reset_sql.return_value = (
+            statements
+        )
+
+        reset_sequences(historical_apps, schema_editor)
+
+        historical_apps.get_model.assert_has_calls([
+            call("practice", "Answer"),
+            call("practice", "CriterionAssessment"),
+        ])
+        self.assertEqual(historical_apps.get_model.call_count, 2)
+        schema_editor.connection.ops.sequence_reset_sql.assert_called_once()
+        self.assertEqual(
+            schema_editor.connection.ops.sequence_reset_sql.call_args.args[1],
+            expected_models,
+        )
+        self.assertTrue(
+            all(
+                isinstance(model._meta.pk, AutoField)
+                for model in expected_models
+            )
+        )
+        self.assertNotIsInstance(InterviewSession._meta.pk, AutoField)
+        self.assertEqual(
+            schema_editor.execute.call_args_list,
+            [call(statement) for statement in statements],
+        )
 
 
 class InterviewServiceTests(TestCase):

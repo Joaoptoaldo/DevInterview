@@ -1,7 +1,9 @@
-from unittest.mock import patch
+from importlib import import_module
+from unittest.mock import Mock, call, patch
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.db.models import AutoField
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from interviews.forms import (
@@ -21,6 +23,60 @@ from practice.models import (
 
 
 User = get_user_model()
+
+
+class InterviewSequenceResetMigrationTests(SimpleTestCase):
+
+    def test_reset_sequences_uses_auto_increment_models_and_executes_sql(self):
+        reset_sequences = import_module(
+            "interviews.migrations.0003_reset_sequences"
+        ).reset_sequences
+        expected_models = [
+            Interview,
+            Question,
+            EvaluationCriterion,
+        ]
+        model_lookup = {
+            ("interviews", "Interview"): Interview,
+            ("interviews", "Question"): Question,
+            ("interviews", "EvaluationCriterion"): EvaluationCriterion,
+        }
+        historical_apps = Mock()
+        historical_apps.get_model.side_effect = (
+            lambda app_label, model_name: model_lookup[
+                (app_label, model_name)
+            ]
+        )
+
+        schema_editor = Mock()
+        statements = ["RESET SEQUENCE interview", "RESET SEQUENCE question"]
+        schema_editor.connection.ops.sequence_reset_sql.return_value = (
+            statements
+        )
+
+        reset_sequences(historical_apps, schema_editor)
+
+        historical_apps.get_model.assert_has_calls([
+            call("interviews", "Interview"),
+            call("interviews", "Question"),
+            call("interviews", "EvaluationCriterion"),
+        ])
+        self.assertEqual(historical_apps.get_model.call_count, 3)
+        schema_editor.connection.ops.sequence_reset_sql.assert_called_once()
+        self.assertEqual(
+            schema_editor.connection.ops.sequence_reset_sql.call_args.args[1],
+            expected_models,
+        )
+        self.assertTrue(
+            all(
+                isinstance(model._meta.pk, AutoField)
+                for model in expected_models
+            )
+        )
+        self.assertEqual(
+            schema_editor.execute.call_args_list,
+            [call(statement) for statement in statements],
+        )
 
 
 class InterviewViewTests(TestCase):

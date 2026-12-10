@@ -41,6 +41,10 @@ def start_interview_session(*, user, interview: Interview):
 def save_answer(*, session, question: Question, response: str):
     """Cria ou atualiza a resposta de uma pergunta em uma sessão de entrevista"""
 
+    session = InterviewSession.objects.select_for_update().get(
+        pk=session.pk,
+    )
+
     if session.status != InterviewSession.Status.IN_PROGRESS:
         raise ValidationError(
             "Esta entrevista já foi concluída."
@@ -77,6 +81,10 @@ def save_criterion_assessments(
     evaluations,
 ):
     """Salva as autoavaliações dos critérios de uma resposta"""
+
+    session = InterviewSession.objects.select_for_update().get(
+        pk=session.pk,
+    )
 
     if session.status != InterviewSession.Status.IN_PROGRESS:
         raise ValidationError(

@@ -269,6 +269,40 @@ class InterviewServiceTests(TestCase):
         with self.assertRaises(ValidationError):
             self.create_answer(session)
 
+    def test_cannot_update_answer_from_stale_session_after_completion(self):
+        session = self.create_session()
+        answer = self.create_answer(session)
+        evaluations = {
+            criterion.pk: True
+            for criterion in self.criteria
+        }
+        save_criterion_assessments(
+            session=session,
+            answer=answer,
+            evaluations=evaluations,
+        )
+
+        stale_session = InterviewSession.objects.get(pk=session.pk)
+        complete_interview_session(
+            session=InterviewSession.objects.get(pk=session.pk),
+        )
+        answer.refresh_from_db()
+        original_response = answer.response
+
+        with self.assertRaises(ValidationError):
+            save_answer(
+                session=stale_session,
+                question=self.question,
+                response="Resposta após a conclusão.",
+            )
+
+        answer.refresh_from_db()
+        self.assertEqual(answer.response, original_response)
+        self.assertEqual(
+            Answer.objects.filter(session=session).count(),
+            1,
+        )
+
     # ------------------------------------------
     # Autoavaliação
     # ------------------------------------------
@@ -341,6 +375,45 @@ class InterviewServiceTests(TestCase):
         }
 
         self.assertEqual(assessments, second_evaluation)
+
+    def test_cannot_update_assessments_from_stale_session_after_completion(self):
+        session = self.create_session()
+        answer = self.create_answer(session)
+        original_evaluations = {
+            criterion.pk: True
+            for criterion in self.criteria
+        }
+        save_criterion_assessments(
+            session=session,
+            answer=answer,
+            evaluations=original_evaluations,
+        )
+
+        stale_session = InterviewSession.objects.get(pk=session.pk)
+        complete_interview_session(
+            session=InterviewSession.objects.get(pk=session.pk),
+        )
+        rejected_evaluations = {
+            criterion.pk: False
+            for criterion in self.criteria
+        }
+
+        with self.assertRaises(ValidationError):
+            save_criterion_assessments(
+                session=stale_session,
+                answer=answer,
+                evaluations=rejected_evaluations,
+            )
+
+        assessments = {
+            item.criterion_id: item.met
+            for item in answer.assessments.all()
+        }
+        self.assertEqual(assessments, original_evaluations)
+        self.assertEqual(
+            CriterionAssessment.objects.filter(answer=answer).count(),
+            len(self.criteria),
+        )
 
     def test_cannot_save_incomplete_assessments(self):
         session = self.create_session()

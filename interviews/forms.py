@@ -39,20 +39,20 @@ class BootstrapModelForm(forms.ModelForm):
                 "aria-describedby", ""
             ).split()
 
-        if bound_field.auto_id:
-            if form_field.help_text:
+            if bound_field.auto_id:
+                if form_field.help_text:
+                    described_by.append(
+                        f"{bound_field.auto_id}_helptext"
+                    )
+
                 described_by.append(
-                    f"{bound_field.auto_id}_helptext"
+                    f"{bound_field.auto_id}_errors"
                 )
 
-            described_by.append(
-                f"{bound_field.auto_id}_errors"
-            )
-
-        if described_by:
-            widget.attrs["aria-describedby"] = " ".join(
-                dict.fromkeys(described_by)
-            )
+            if described_by:
+                widget.attrs["aria-describedby"] = " ".join(
+                    dict.fromkeys(described_by)
+                )
 
 
 def validate_interview_publication(questions):

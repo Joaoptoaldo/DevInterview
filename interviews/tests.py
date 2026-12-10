@@ -3,6 +3,7 @@ from unittest.mock import Mock, call, patch
 
 from django.contrib.auth import get_user_model
 from django.db.models import AutoField
+from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
@@ -23,6 +24,88 @@ from practice.models import (
 
 
 User = get_user_model()
+
+
+class BootstrapModelFormAccessibilityTests(SimpleTestCase):
+
+    def setUp(self):
+        self.forms = [
+            InterviewForm(validate_publication=False),
+            QuestionForm(),
+            EvaluationCriterionForm(),
+        ]
+
+    def test_each_field_references_its_own_error_container(self):
+        for form in self.forms:
+            for field in form:
+                error_id = f"{field.auto_id}_errors"
+                described_by = field.field.widget.attrs[
+                    "aria-describedby"
+                ].split()
+
+                self.assertIn(error_id, described_by)
+
+                rendered_field = render_to_string(
+                    "interviews/management/_form_field.html",
+                    {"field": field},
+                )
+                self.assertIn(f'id="{error_id}"', rendered_field)
+
+    def test_field_errors_are_associated_with_their_error_container(self):
+        form = InterviewForm(
+            data={
+                "title": "",
+                "slug": "",
+                "description": "",
+                "area": "",
+                "difficulty": "",
+                "estimated_minutes": "",
+            },
+            validate_publication=False,
+        )
+
+        self.assertFalse(form.is_valid())
+
+        for field_name in ("title", "slug"):
+            field = form[field_name]
+            error_id = f"{field.auto_id}_errors"
+            described_by = field.field.widget.attrs[
+                "aria-describedby"
+            ].split()
+            rendered_field = render_to_string(
+                "interviews/management/_form_field.html",
+                {"field": field},
+            )
+
+            self.assertTrue(field.errors)
+            self.assertIn(error_id, described_by)
+            self.assertIn(f'id="{error_id}"', rendered_field)
+
+    def test_fields_without_errors_reference_existing_ids(self):
+        for form in self.forms:
+            for field in form:
+                self.assertFalse(field.errors)
+
+                described_by = field.field.widget.attrs[
+                    "aria-describedby"
+                ].split()
+                rendered_field = render_to_string(
+                    "interviews/management/_form_field.html",
+                    {"field": field},
+                )
+
+                for referenced_id in described_by:
+                    self.assertIn(
+                        f'id="{referenced_id}"',
+                        rendered_field,
+                    )
+
+        slug_field = self.forms[0]["slug"]
+        help_id = f"{slug_field.auto_id}_helptext"
+        self.assertIn(
+            help_id,
+            slug_field.field.widget.attrs["aria-describedby"].split(),
+        )
 
 
 class InterviewSequenceResetMigrationTests(SimpleTestCase):

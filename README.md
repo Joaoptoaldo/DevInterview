@@ -181,7 +181,7 @@ Restrições de integridade e regras de negócio são aplicadas para proteger os
 Clone o repositório utilizando a URL disponibilizada no GitHub e entre na pasta do projeto.
 
 ```bash
-git clone URL_DO_REPOSITORIO
+git clone https://github.com/Joaoptoaldo/DevInterview.git
 cd DevInterview
 ```
 

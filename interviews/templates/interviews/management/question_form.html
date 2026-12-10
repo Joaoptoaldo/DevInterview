@@ -34,10 +34,7 @@
             {% endfor %}
 
             {% url 'interviews:manage_question_list' interview.pk as cancel_url %}
-            {% include "interviews/management/_form_actions.html" with
-                submit_text="Salvar pergunta"
-                cancel_url=cancel_url
-            %}
+            {% include "interviews/management/_form_actions.html" with submit_text="Salvar pergunta" cancel_url=cancel_url %}
 
         </form>
 

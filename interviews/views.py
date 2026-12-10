@@ -1,6 +1,6 @@
 from django.core.paginator import Paginator
 from django.contrib import messages
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.db.models import Count, Q
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
@@ -23,10 +23,29 @@ from .models import (
 def _add_integrity_conflict_error(
     form,
     queryset,
+    error,
     *,
+    constraint_name,
+    sqlite_error,
     field,
     message,
 ):
+    original_error = error.__cause__ or error
+    diagnostic_name = getattr(
+        getattr(original_error, "diag", None),
+        "constraint_name",
+        None,
+    )
+
+    if diagnostic_name is not None:
+        if diagnostic_name != constraint_name:
+            return False
+    elif (
+        connection.vendor != "sqlite"
+        or str(original_error) != sqlite_error
+    ):
+        return False
+
     if not queryset.exists():
         return False
 
@@ -115,7 +134,7 @@ def manage_interview_create(request):
         try:
             with transaction.atomic():
                 interview = form.save()
-        except IntegrityError:
+        except IntegrityError as error:
             conflicts = Interview.objects.filter(
                 slug=form.cleaned_data["slug"],
             )
@@ -125,6 +144,11 @@ def manage_interview_create(request):
             if not _add_integrity_conflict_error(
                 form,
                 conflicts,
+                error,
+                constraint_name="interviews_interview_slug_key",
+                sqlite_error=(
+                    "UNIQUE constraint failed: interviews_interview.slug"
+                ),
                 field="slug",
                 message=(
                     "Este identificador já está sendo utilizado. "
@@ -171,7 +195,7 @@ def manage_interview_update(request, interview_id):
         try:
             with transaction.atomic():
                 form.save()
-        except IntegrityError:
+        except IntegrityError as error:
             conflicts = Interview.objects.filter(
                 slug=form.cleaned_data["slug"],
             ).exclude(pk=interview.pk)
@@ -179,6 +203,11 @@ def manage_interview_update(request, interview_id):
             if not _add_integrity_conflict_error(
                 form,
                 conflicts,
+                error,
+                constraint_name="interviews_interview_slug_key",
+                sqlite_error=(
+                    "UNIQUE constraint failed: interviews_interview.slug"
+                ),
                 field="slug",
                 message=(
                     "Este identificador já está sendo utilizado. "
@@ -250,7 +279,7 @@ def manage_question_create(request, interview_id):
         try:
             with transaction.atomic():
                 question.save()
-        except IntegrityError:
+        except IntegrityError as error:
             conflicts = Question.objects.filter(
                 interview=interview,
                 position=form.cleaned_data["position"],
@@ -259,6 +288,13 @@ def manage_question_create(request, interview_id):
             if not _add_integrity_conflict_error(
                 form,
                 conflicts,
+                error,
+                constraint_name="uniq_question_pos_interview",
+                sqlite_error=(
+                    "UNIQUE constraint failed: "
+                    "interviews_question.interview_id, "
+                    "interviews_question.position"
+                ),
                 field="position",
                 message=(
                     "Já existe uma pergunta nesta posição. "
@@ -314,7 +350,7 @@ def manage_question_update(request, interview_id, question_id):
         try:
             with transaction.atomic():
                 form.save()
-        except IntegrityError:
+        except IntegrityError as error:
             conflicts = Question.objects.filter(
                 interview=interview,
                 position=form.cleaned_data["position"],
@@ -323,6 +359,13 @@ def manage_question_update(request, interview_id, question_id):
             if not _add_integrity_conflict_error(
                 form,
                 conflicts,
+                error,
+                constraint_name="uniq_question_pos_interview",
+                sqlite_error=(
+                    "UNIQUE constraint failed: "
+                    "interviews_question.interview_id, "
+                    "interviews_question.position"
+                ),
                 field="position",
                 message=(
                     "Já existe uma pergunta nesta posição. "
@@ -406,7 +449,7 @@ def manage_criterion_create(request, interview_id, question_id):
         try:
             with transaction.atomic():
                 criterion.save()
-        except IntegrityError:
+        except IntegrityError as error:
             conflicts = EvaluationCriterion.objects.filter(
                 question=question,
                 position=form.cleaned_data["position"],
@@ -415,6 +458,13 @@ def manage_criterion_create(request, interview_id, question_id):
             if not _add_integrity_conflict_error(
                 form,
                 conflicts,
+                error,
+                constraint_name="uniq_criterion_pos_question",
+                sqlite_error=(
+                    "UNIQUE constraint failed: "
+                    "interviews_evaluationcriterion.question_id, "
+                    "interviews_evaluationcriterion.position"
+                ),
                 field="position",
                 message=(
                     "Já existe um critério nesta posição. "
@@ -482,7 +532,7 @@ def manage_criterion_update(
         try:
             with transaction.atomic():
                 form.save()
-        except IntegrityError:
+        except IntegrityError as error:
             conflicts = EvaluationCriterion.objects.filter(
                 question=question,
                 position=form.cleaned_data["position"],
@@ -491,6 +541,13 @@ def manage_criterion_update(
             if not _add_integrity_conflict_error(
                 form,
                 conflicts,
+                error,
+                constraint_name="uniq_criterion_pos_question",
+                sqlite_error=(
+                    "UNIQUE constraint failed: "
+                    "interviews_evaluationcriterion.question_id, "
+                    "interviews_evaluationcriterion.position"
+                ),
                 field="position",
                 message=(
                     "Já existe um critério nesta posição. "

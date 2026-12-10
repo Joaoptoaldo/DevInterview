@@ -1,7 +1,9 @@
 from importlib import import_module
+from types import SimpleNamespace
 from unittest.mock import Mock, call, patch
 
 from django.contrib.auth import get_user_model
+from django.db import IntegrityError
 from django.db.models import AutoField
 from django.template.loader import render_to_string
 from django.test import SimpleTestCase, TestCase
@@ -439,6 +441,101 @@ class InterviewViewTests(TestCase):
         other_interview.refresh_from_db()
         self.assertEqual(self.interview.slug, "fundamentos-backend")
         self.assertEqual(other_interview.slug, "outra-entrevista")
+
+    def test_unrelated_constraint_error_is_not_converted_to_slug_conflict(self):
+        self.client.force_login(self.staff_user)
+        integrity_error = IntegrityError("Unique violation")
+        driver_error = Exception("Unique violation")
+        driver_error.diag = SimpleNamespace(
+            constraint_name="unrelated_unique_constraint",
+        )
+        integrity_error.__cause__ = driver_error
+
+        with (
+            patch(
+                "interviews.forms.InterviewForm.clean_slug",
+                return_value=self.interview.slug,
+            ),
+            patch.object(Interview, "validate_unique", return_value=None),
+            patch.object(Interview, "save", side_effect=integrity_error),
+        ):
+            with self.assertRaises(IntegrityError):
+                self.client.post(
+                    reverse("interviews:manage_interview_create"),
+                    {
+                        "title": "Entrevista duplicada",
+                        "slug": self.interview.slug,
+                        "description": "Descrição.",
+                        "area": "Back-end",
+                        "difficulty": Interview.Difficulty.BEGINNER,
+                        "estimated_minutes": 20,
+                    },
+                )
+
+        self.assertTrue(
+            Interview.objects.filter(slug=self.interview.slug).exists()
+        )
+
+    def test_expected_constraint_diagnostic_is_converted_to_slug_conflict(self):
+        self.client.force_login(self.staff_user)
+        integrity_error = IntegrityError("Unique violation")
+        driver_error = Exception("Unique violation")
+        driver_error.diag = SimpleNamespace(
+            constraint_name="interviews_interview_slug_key",
+        )
+        integrity_error.__cause__ = driver_error
+
+        with (
+            patch(
+                "interviews.forms.InterviewForm.clean_slug",
+                return_value=self.interview.slug,
+            ),
+            patch.object(Interview, "validate_unique", return_value=None),
+            patch.object(Interview, "save", side_effect=integrity_error),
+        ):
+            response = self.client.post(
+                reverse("interviews:manage_interview_create"),
+                {
+                    "title": "Entrevista duplicada",
+                    "slug": self.interview.slug,
+                    "description": "Descrição.",
+                    "area": "Back-end",
+                    "difficulty": Interview.Difficulty.BEGINNER,
+                    "estimated_minutes": 20,
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("slug", response.context["form"].errors)
+
+    def test_unidentified_integrity_error_is_not_converted_to_slug_conflict(self):
+        self.client.force_login(self.staff_user)
+        integrity_error = IntegrityError("Integrity violation")
+
+        with (
+            patch(
+                "interviews.forms.InterviewForm.clean_slug",
+                return_value=self.interview.slug,
+            ),
+            patch.object(Interview, "validate_unique", return_value=None),
+            patch.object(Interview, "save", side_effect=integrity_error),
+        ):
+            with self.assertRaises(IntegrityError):
+                self.client.post(
+                    reverse("interviews:manage_interview_create"),
+                    {
+                        "title": "Entrevista duplicada",
+                        "slug": self.interview.slug,
+                        "description": "Descrição.",
+                        "area": "Back-end",
+                        "difficulty": Interview.Difficulty.BEGINNER,
+                        "estimated_minutes": 20,
+                    },
+                )
+
+        self.assertTrue(
+            Interview.objects.filter(slug=self.interview.slug).exists()
+        )
 
     def test_integrity_errors_for_question_position_are_validation_errors(self):
         self.client.force_login(self.staff_user)

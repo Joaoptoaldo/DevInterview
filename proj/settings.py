@@ -44,6 +44,19 @@ ALLOWED_HOSTS = [ # define os hosts permitidos através da variável de ambiente
     if host.strip()
 ]
 
+
+def _environment_flag(name):
+    return os.getenv(name, "False").lower() in {"1", "true", "yes", "on"}
+
+
+SECURE_SSL_REDIRECT = _environment_flag("SECURE_SSL_REDIRECT")
+SESSION_COOKIE_SECURE = _environment_flag("SESSION_COOKIE_SECURE")
+CSRF_COOKIE_SECURE = _environment_flag("CSRF_COOKIE_SECURE")
+SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "0"))
+
+if _environment_flag("TRUST_X_FORWARDED_PROTO"):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 # Application definition
 
 INSTALLED_APPS = [
